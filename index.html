@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Material de Apoio Executivo - Consolidado</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #faf8f5; color: #292524; }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f5f5f4; }
+        ::-webkit-scrollbar-thumb { background: #d6d3d1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #a8a29e; }
+        .nav-link { transition: all 0.2s; }
+        .nav-link:hover { color: #b45309; padding-left: 0.5rem; }
+    </style>
+    <!-- Chosen Palette: Warm Neutrals (Stone base: #faf8f5, text: #292524, accent: #b45309 Amber-700) -->
+    <!-- Application Structure Plan: The SPA uses a classic, highly functional documentation layout: a fixed navigation sidebar on the left and a scrolling content area on the right. The "Visão Geral" was removed per user request for directness. This structure allows executives to quickly scan the available glossary terms and metric categories, and instantly jump to the required information without tabs or complex state management. It is designed to be "sem frescura" (no-frills), focusing purely on information retrieval. -->
+    <!-- Visualization & Content Choices: Content is presented in a linear, structured flow. Glossary -> Grid layout with real-time text filtering -> Justification: Allows quick lookup of 20 terms. Metrics -> Stacked card layout grouped by category -> Justification: Provides deep context (formulas, examples) immediately visible without requiring extra clicks, making it perfect for rapid reference during meetings or study. Anchor links connect the sidebar to the content sections. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+</head>
+<body class="antialiased h-screen flex overflow-hidden">
+
+    <!-- Sidebar Navigation -->
+    <aside class="w-72 lg:w-80 bg-white border-r border-stone-200 flex flex-col h-full flex-shrink-0 z-20 shadow-sm">
+        <div class="p-6 border-b border-stone-200 bg-stone-50">
+            <h1 class="text-xl font-bold text-stone-800 leading-tight">Apoio Executivo <span class="font-light text-stone-500 block text-base mt-1">Pontos de Contato & Tech</span></h1>
+        </div>
+        <div class="p-6 overflow-y-auto flex-1">
+            <nav id="sidebar-nav" class="space-y-6">
+                <!-- Dynamically populated -->
+            </nav>
+        </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 h-full overflow-y-auto relative scroll-smooth bg-stone-50" id="main-scroll">
+        <div class="max-w-5xl mx-auto p-8 lg:p-12" id="content-area">
+            <!-- Dynamically populated -->
+        </div>
+    </main>
+
+    <script>
+        const glossaryData = [
+            { term: "Ambidestria Organizacional", desc: "Capacidade de focar na eficiência do negócio atual (Exploitation) enquanto investe e testa projetos para o futuro (Exploration)." },
+            { term: "API", full: "Application Programming Interface", desc: "Ponte que permite que dois sistemas conversem." },
+            { term: "BOPIS", full: "Buy Online, Pick Up In Store", desc: "Comprar digitalmente e retirar fisicamente." },
+            { term: "CAC", full: "Customer Acquisition Cost", desc: "Custo de Aquisição de Clientes. O valor total gasto em marketing e vendas para conquistar um novo cliente." },
+            { term: "Churn Rate", desc: "Taxa de Cancelamento ou evasão de clientes num determinado período." },
+            { term: "CX", full: "Customer Experience", desc: "A percepção global da jornada do/da consumidor(a) ao interagir com a marca." },
+            { term: "Edge Computing", desc: "Processar dados localmente (no sensor) para garantir latência zero." },
+            { term: "ESG", full: "Environmental, Social, and Governance", desc: "Práticas de sustentabilidade e responsabilidade corporativa." },
+            { term: "Exploitation", desc: "Otimizar e extrair o máximo de valor e eficiência do modelo de negócios que já funciona (foco em redução de custos, melhoria de processos e ROI claro)." },
+            { term: "Exploration", desc: "Explorar e inventar o futuro (foco em descoberta, novos mercados, aceitação de alto risco, testes ágeis e aprendizado validado)." },
+            { term: "FOMO", full: "Fear of Missing Out", desc: "A síndrome corporativa e ansiedade de adotar tecnologias pelo mero modismo do mercado, sem propósito estratégico atrelado à jornada do/da cliente ou governança de custos." },
+            { term: "IoT", full: "Internet of Things", desc: "Rede de objetos físicos com sensores." },
+            { term: "KET", full: "Key Enabling Technology", desc: "Tecnologias habilitadoras de infraestrutura pesada." },
+            { term: "LLM", full: "Large Language Model", desc: "Grandes modelos de linguagem base da IA Generativa." },
+            { term: "LTV", full: "Lifetime Value", desc: "Valor do Tempo de Vida do Cliente. A estimativa da receita líquida que um cliente vai gerar para a empresa durante todo o tempo em que mantiver relacionamento com a marca." },
+            { term: "NPS", full: "Net Promoter Score", desc: "Métrica de satisfação baseada na probabilidade de recomendação." },
+            { term: "Service Blueprint", desc: "Mapa visual cruzando a jornada visível do/da cliente com as operações invisíveis da empresa." },
+            { term: "SSO", full: "Single Sign-On", desc: "Tecnologia para acessar vários sistemas com um único login." },
+            { term: "TAM", full: "Technology Acceptance Model", desc: "Avalia se a utilidade e a facilidade de uma tecnologia valem o esforço exigido do/da usuário(a)." },
+            { term: "Zero Tech / Solução Física", desc: "Estratégias de melhoria de CX puramente baseadas na reengenharia de processos analógicos, instalações ou infraestrutura física, dispensando a adoção de softwares." }
+        ];
+
+        const metricsData = [
+            {
+                category: "A Base: O Clássico Universal",
+                metrics: [
+                    { id: "roi", name: "ROI", full: "Return on Investment", obj: "Medir a viabilidade financeira e o lucro gerado diretamente por um investimento estruturado e previsível.", formula: "(Ganho Financeiro Obtido - Custo Total do Investimento [Tech + Equipe]) / Custo Total do Investimento [Tech + Equipe]", example: "Investir R$ 80 mil em software e R$ 20 mil em mão de obra para operá-lo, reduzindo custos operacionais em R$ 150 mil. O cálculo fica (150k - 100k) / 100k, resultando num ROI de 50%.", source: "Harvard Business Review (Gallo, A., 2017). \"A Refresher on Return on Investment\"." }
+                ]
+            },
+            {
+                category: "A Métrica de Risco e Experimentação",
+                metrics: [
+                    { id: "roe", name: "RoE", full: "Return on Experiment", obj: "Avaliar a eficiência com que a empresa mitiga riscos ao testar rápido e barato em cenários de alta incerteza (Exploration).", formula: "(Capital Economizado por Cancelar a Ideia + Receita Futura Projetada) / (Custo do Experimento + Valor do Tempo Gasto da Equipe)", example: "Gastar R$ 2 mil em servidor e R$ 3 mil do tempo da equipe num protótipo de app que o/a cliente detestou. O RoE é gigantesco pois evitou desperdiçar R$ 2 milhões desenvolvendo algo inútil.", source: "Ries, E. (2011). \"The Lean Startup\". (Framework de Innovation Accounting)." },
+                    { id: "rol", name: "ROL", full: "Return on Learning", obj: "Medir a velocidade e a retenção de \"capital intelectual\" (novas habilidades, capacidade de adaptação) após treinamentos ou novos projetos ágeis.", formula: "(Valor Gerado pelas Novas Competências - Custo Total do Aprendizado [Licenças + Horas da Equipe]) / Custo Total do Aprendizado", example: "Uma equipe perdeu 40 horas de operação para se treinar em IA (custo de R$ 10 mil em horas) e pagou R$ 10 mil em licenças. Com o novo conhecimento, gerou R$ 100 mil a mais de receita no trimestre.", source: "Blank, S. (2013). \"Why the Lean Start-Up Changes Everything\". Harvard Business Review." },
+                    { id: "rosi", name: "ROSI", full: "Return on Security Investment", obj: "Justificar investimentos em cibersegurança e infraestrutura, medindo o quanto se deixou de perder.", formula: "(Custo Estimado de um Incidente Evitado - Custo da Solução de Segurança [Software + Equipe de TI]) / Custo da Solução de Segurança", example: "Pagar R$ 30 mil num firewall e R$ 20 mil em analistas para evitar um vazamento estimado em R$ 1 milhão (multas e crise de imagem).", source: "ENISA - European Union Agency for Cybersecurity (2012). \"Introduction to Return on Security Investment\"." }
+                ]
+            },
+            {
+                category: "Finanças e Governança Corporativa",
+                metrics: [
+                    { id: "ros", name: "ROS", full: "Return on Sales", obj: "Mostrar a margem operacional, ou seja, a eficiência da empresa em transformar vendas em lucro real após pagar todos os custos da operação, incluindo salários e infraestrutura.", formula: "Lucro Operacional / Receita Líquida de Vendas", example: "Vender R$ 10 milhões no mês, tendo R$ 2 milhões de lucro operacional final (depois de pagar tecnologia e funcionários/as). O ROS é de 20%.", source: "Koller, T., Goedhart, M., & Wessels, D. (McKinsey & Company, 2020)." },
+                    { id: "roe_fin", name: "ROE", full: "Return on Equity", obj: "Provar aos acionistas o quanto o dinheiro EXCLUSIVO deles (sem dívidas) está rendendo após abater todos os custos operacionais e tributos.", formula: "Lucro Líquido / Patrimônio Líquido", example: "A empresa gerou R$ 1 milhão de lucro líquido e tem R$ 10 milhões investidos diretamente pelos sócios. O ROE é de 10%.", source: "Koller, T., Goedhart, M., & Wessels, D. (McKinsey & Company, 2020)." },
+                    { id: "roa", name: "ROA", full: "Return on Assets", obj: "Avaliar a competência da gestão em usar os ativos (prédios, máquinas, patentes) atrelados à capacidade do time que opera tudo isso para gerar lucro.", formula: "Lucro Líquido / Ativos Totais", example: "Lucrar R$ 500 mil ao ano usando uma fábrica e uma frota avaliadas em R$ 5 milhões (ROA de 10%).", source: "Koller, T., Goedhart, M., & Wessels, D. (McKinsey & Company, 2020)." },
+                    { id: "roic", name: "ROIC", full: "Return on Invested Capital", obj: "Analisar a rentabilidade total da operação considerando dinheiro dos sócios E dívidas, subtraindo os impostos e todas as despesas (como o custo do capital humano).", formula: "NOPAT (Lucro Operacional Menos Impostos) / Capital Total Investido", example: "Pegar um empréstimo para automatizar o CD. O ROIC medirá se a automação (máquina + equipe técnica) gera mais lucro do que os juros da dívida.", source: "Koller, T., Goedhart, M., & Wessels, D. (McKinsey & Company, 2020)." },
+                    { id: "roce", name: "ROCE", full: "Return on Capital Employed", obj: "Medir a rentabilidade de projetos de longo prazo em indústrias de capital intensivo (fábricas, infraestrutura pesada operada por times especializados).", formula: "EBIT (Lucros antes de juros e impostos) / (Total de Ativos - Passivos Circulantes)", example: "Ao construir uma nova planta industrial com sensores IoT, o ROCE dirá se o capital ali empregado está retornando de forma sustentável no longo prazo.", source: "Koller, T., Goedhart, M., & Wessels, D. (McKinsey & Company, 2020)." }
+                ]
+            },
+            {
+                category: "Inovação Escalonada e Sustentabilidade",
+                metrics: [
+                    { id: "roii", name: "ROII", full: "Return on Innovation Investment", obj: "Avaliar o sucesso financeiro real e consolidado de longo prazo do setor de P&D ou laboratórios de inovação.", formula: "(Lucro Gerado pelos Novos Produtos - Total Gasto em P&D [Pesquisas, Protótipos e Salários]) / Total Gasto em P&D", example: "O laboratório de inovação e seus/suas cientistas de dados custam R$ 5 milhões por ano. O ROII mede o quanto as soluções deles(as) geram de lucro de volta ao negócio.", source: "Boston Consulting Group (BCG, 2020). \"Measuring Innovation\"." },
+                    { id: "sroi", name: "SROI", full: "Social Return on Investment", obj: "Quantificar o impacto socioambiental de um projeto ESG traduzindo-o em moeda (R$).", formula: "Valor Financeiro do Impacto Social ou Ambiental / Valor Total Investido [Estrutura + Horas da Equipe Envolvida]", example: "Investir R$ 1 milhão em reciclagem, gerando o equivalente a R$ 3 milhões em benefícios diretos à comunidade local (SROI de 3:1).", source: "Social Value International (2012). \"A Guide to Social Return on Investment\"." },
+                    { id: "eroi", name: "EROI", full: "Energy Return on Investment", obj: "Medir a eficiência energética de um projeto ou nova fonte de energia.", formula: "Energia Total Produzida / Energia Total Gasta para Produzir a Estrutura (incluindo o trabalho humano atrelado à extração)", example: "Para cada 1 Megawatt (MW) gasto para construir e operar painéis solares, eles devolvem 15 MWs ao longo de sua vida útil (EROI de 15:1).", source: "Hall, C.A.S. et al. (2014). \"EROI of different fuels and the implications for society\"." }
+                ]
+            },
+            {
+                category: "Experiência (O Antídoto da Fricção)",
+                metrics: [
+                    { id: "rox", name: "ROX", full: "Return on Experience", obj: "Conectar a eliminação de atritos na jornada do/da cliente ou do/da colaborador(a) de forma direta ao crescimento do negócio e da retenção.", formula: "(Aumento no LTV + Economia por Redução de Churn) / Custos do Programa de CX [Softwares + Salários da Equipe de Experiência]", example: "Mudar o design do App e contratar UX Designers custou R$ 100 mil. A taxa de abandono caiu drasticamente, gerando R$ 400 mil extras em vendas retidas.", source: "PwC (2019). \"Return on Experience (ROX): How to measure your experience dividend\"." },
+                    { id: "roti", name: "ROTI", full: "Return on Time Invested", obj: "Avaliar se o tempo investido em reuniões, sprints ou desenvolvimentos ágeis valeu o resultado obtido, contabilizando diretamente a folha de pagamento.", formula: "Valor Estratégico da Decisão Alcançada / (Número de Pessoas x Horas Gastas x Valor Médio da Hora da Equipe)", example: "Uma reunião de 4 horas com 10 C-Levels (que possuem alto custo de hora na folha) que não resulta em nenhuma ação tomada possui um ROTI puramente negativo, gerando prejuízo ao caixa.", source: "Derby, E., & Larsen, D. (2006). \"Agile Retrospectives: Making Good Teams Great\"." }
+                ]
+            },
+            {
+                category: "Marketing e Vendas",
+                metrics: [
+                    { id: "roas", name: "ROAS", full: "Return on Ad Spend", obj: "Medir a receita bruta gerada diretamente por campanhas de mídia paga e anúncios digitais, incluindo a mão de obra necessária para rodar o investimento.", formula: "Receita Bruta Gerada pelos Anúncios / (Custo da Mídia + Custo da Equipe Envolvida)", example: "Gastar R$ 10 mil impulsionando anúncios e R$ 2 mil com o/a analista que operou a campanha. Se vender R$ 60 mil, o cálculo é 60k / 12k (ROAS de 500% ou 5x).", source: "Farris, P. et al. (2010). \"Marketing Metrics\"." },
+                    { id: "romi", name: "ROMI", full: "Return on Marketing Investment", obj: "Medir o retorno estratégico global de todo o departamento de marketing, sendo mais abrangente e focado na operação como um todo.", formula: "(Receita Gerada Pelo Marketing - Total de Custos [Mídia, Agências, Softwares e Equipe Interna]) / Total de Custos", example: "O orçamento anual do departamento de marketing, incluindo R$ 400 mil em mídia e R$ 600 mil em folha de pagamento de equipe e fornecedores, foi de R$ 1 milhão. Todas essas frentes geraram R$ 5 milhões de margem real de lucro.", source: "Farris, P. et al. (2010). \"Marketing Metrics\"." }
+                ]
+            }
+        ];
+
+        function slugify(text) {
+            return text.toString().toLowerCase()
+                .replace(/\s+/g, '-')
+                .replace(/[^\w\-]+/g, '')
+                .replace(/\-\-+/g, '-')
+                .replace(/^-+/, '')
+                .replace(/-+$/, '');
+        }
+
+        function renderApp() {
+            const nav = document.getElementById('sidebar-nav');
+            const content = document.getElementById('content-area');
+
+            // --- 1. GLOSSARY SECTION ---
+            
+            // Nav Link
+            nav.innerHTML += `
+                <div>
+                    <a href="#section-glossary" class="text-base font-bold text-stone-800 hover:text-amber-700 block mb-2">📖 Glossário Executivo</a>
+                </div>
+            `;
+
+            // Content Block
+            let glossaryHTML = `
+                <section id="section-glossary" class="mb-16 pt-4 scroll-mt-6">
+                    <div class="mb-8 border-b border-stone-200 pb-4">
+                        <h2 class="text-3xl font-bold text-stone-900 mb-2">Glossário Executivo</h2>
+                        <p class="text-lg text-stone-600">Termos essenciais para a compreensão do ecossistema de negócios e inovação.</p>
+                    </div>
+                    
+                    <div class="mb-6 relative max-w-xl">
+                        <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-stone-400 text-lg">🔍</span>
+                        <input type="text" id="searchInput" onkeyup="filterGlossary()" placeholder="Filtrar glossário..." class="w-full pl-10 pr-4 py-2 rounded border border-stone-300 focus:outline-none focus:ring-1 focus:ring-amber-600 focus:border-amber-600 shadow-sm bg-white">
+                    </div>
+
+                    <div id="glossaryGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            `;
+
+            glossaryData.forEach(item => {
+                const fullText = item.full ? `<p class="text-xs font-semibold text-amber-700 mb-1">${item.full}</p>` : '';
+                glossaryHTML += `
+                    <div class="bg-white border border-stone-200 rounded p-5 shadow-sm glossary-card">
+                        <h3 class="font-bold text-lg text-stone-800 mb-1">${item.term}</h3>
+                        ${fullText}
+                        <p class="text-stone-600 text-sm leading-relaxed">${item.desc}</p>
+                    </div>
+                `;
+            });
+
+            glossaryHTML += `
+                    </div>
+                    <div id="noResults" class="hidden text-stone-500 italic mt-4">Nenhum termo encontrado.</div>
+                </section>
+            `;
+            content.innerHTML += glossaryHTML;
+
+            // --- 2. METRICS SECTION ---
+            
+            nav.innerHTML += `<div class="mt-8 mb-2 border-b border-stone-200 pb-2"><h2 class="text-xs font-bold text-stone-400 uppercase tracking-wider">Métricas C-Level</h2></div>`;
+            
+            let metricsHeaderHTML = `
+                <section id="section-metrics" class="pt-4 scroll-mt-6">
+                    <div class="mb-8 border-b border-stone-200 pb-4">
+                        <h2 class="text-3xl font-bold text-stone-900 mb-2">Dicionário de Métricas</h2>
+                        <p class="text-lg text-stone-600">Fórmulas e justificativas financeiras para painéis de BI e Conselhos.</p>
+                    </div>
+            `;
+            content.innerHTML += metricsHeaderHTML;
+
+            metricsData.forEach(cat => {
+                const catSlug = slugify(cat.category);
+                
+                // Add to Nav
+                nav.innerHTML += `
+                    <a href="#cat-${catSlug}" class="nav-link block text-sm font-medium text-stone-600 mb-2 pl-2 border-l-2 border-transparent hover:border-amber-600">${cat.category}</a>
+                `;
+
+                // Add to Content
+                let catHTML = `
+                    <div id="cat-${catSlug}" class="mb-12 scroll-mt-12">
+                        <h3 class="text-xl font-bold text-amber-800 mb-6 flex items-center gap-2">
+                            <span class="text-stone-300">#</span> ${cat.category}
+                        </h3>
+                        <div class="space-y-6">
+                `;
+
+                cat.metrics.forEach(metric => {
+                    catHTML += `
+                        <div class="bg-white border border-stone-200 rounded-lg p-6 shadow-sm">
+                            <div class="flex flex-col md:flex-row md:items-baseline md:justify-between mb-4 gap-2">
+                                <div>
+                                    <h4 class="text-2xl font-bold text-stone-900 inline-block mr-2">${metric.name}</h4>
+                                    <span class="text-sm font-medium text-stone-500 bg-stone-100 px-2 py-1 rounded">${metric.full || metric.name}</span>
+                                </div>
+                            </div>
+                            
+                            <p class="text-stone-700 text-base mb-6">${metric.obj}</p>
+                            
+                            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-4">
+                                <div class="bg-stone-50 border border-stone-200 rounded p-4">
+                                    <span class="text-xs font-bold text-stone-400 uppercase tracking-wider block mb-2">Fórmula Padrão</span>
+                                    <code class="text-sm font-mono text-amber-800 block break-words">${metric.formula}</code>
+                                </div>
+                                <div class="bg-white border-l-4 border-amber-600 rounded p-4 shadow-sm">
+                                    <span class="text-xs font-bold text-stone-400 uppercase tracking-wider block mb-2">Exemplo de Aplicação</span>
+                                    <p class="text-sm text-stone-600 leading-relaxed">${metric.example}</p>
+                                </div>
+                            </div>
+                            
+                            <div class="mt-4 pt-4 border-t border-stone-100 text-xs text-stone-400">
+                                📚 Referência: ${metric.source}
+                            </div>
+                        </div>
+                    `;
+                });
+
+                catHTML += `</div></div>`;
+                content.innerHTML += catHTML;
+            });
+            content.innerHTML += `</section>`;
+        }
+
+        function filterGlossary() {
+            const input = document.getElementById('searchInput').value.toLowerCase();
+            const cards = document.querySelectorAll('.glossary-card');
+            let visibleCount = 0;
+
+            cards.forEach(card => {
+                const text = card.innerText.toLowerCase();
+                if (text.includes(input)) {
+                    card.style.display = "";
+                    visibleCount++;
+                } else {
+                    card.style.display = "none";
+                }
+            });
+
+            document.getElementById('noResults').classList.toggle('hidden', visibleCount > 0);
+        }
+
+        document.addEventListener('DOMContentLoaded', renderApp);
+
+    </script>
+</body>
+</html>
